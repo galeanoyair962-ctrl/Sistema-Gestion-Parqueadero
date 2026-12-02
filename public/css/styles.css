@@ -1,0 +1,384 @@
+
+/* Configuración general */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f3f5f7;
+    color: #333;
+}
+
+/* Encabezado */
+.encabezado {
+    background-color: #176b45;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo h1 {
+    font-size: 28px;
+}
+
+.logo p {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.usuario {
+    background-color: #ffffff;
+    color: #176b45;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+/* Distribución principal */
+.contenedor {
+    display: flex;
+    min-height: calc(100vh - 85px);
+}
+
+/* Menú lateral */
+.menu {
+    width: 240px;
+    background-color: #ffffff;
+    padding: 25px 15px;
+    border-right: 1px solid #ddd;
+}
+
+.menu h2 {
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: #176b45;
+}
+
+.menu nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.menu nav a {
+    text-decoration: none;
+    color: #444;
+    padding: 12px;
+    border-radius: 6px;
+    transition: 0.3s;
+}
+
+.menu nav a:hover {
+    background-color: #176b45;
+    color: white;
+}
+
+/* Contenido principal */
+.contenido {
+    flex: 1;
+    padding: 30px;
+}
+
+.bienvenida {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    border-left: 5px solid #176b45;
+}
+
+.bienvenida h2 {
+    color: #176b45;
+    margin-bottom: 10px;
+}
+
+.bienvenida p {
+    color: #666;
+    line-height: 1.5;
+}
+
+/* Tarjetas de módulos */
+.estadisticas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.tarjeta {
+    background-color: white;
+    padding: 25px 20px;
+    border-radius: 10px;
+    border: 1px solid #e5e5e5;
+    transition: 0.3s;
+}
+
+.tarjeta:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.tarjeta h3 {
+    color: #176b45;
+    margin-bottom: 12px;
+}
+
+.tarjeta p {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Pie de página */
+footer {
+    margin-top: 35px;
+    padding: 20px;
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 900px) {
+    .estadisticas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .contenedor {
+        flex-direction: column;
+    }
+
+    .menu {
+        width: 100%;
+    }
+
+    .estadisticas {
+        grid-template-columns: 1fr;
+    }
+
+    .encabezado {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .contenido {
+        padding: 18px;
+    }
+}
+
+/* Tabla de vehículos registrados */
+.lista-vehiculos {
+    background-color: #ffffff;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow-x: auto;
+}
+
+.lista-vehiculos h2 {
+    color: #176b45;
+    margin-bottom: 20px;
+}
+
+#tabla-vehiculos table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+#tabla-vehiculos th {
+    background-color: #176b45;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+#tabla-vehiculos td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    color: #333333;
+}
+
+#tabla-vehiculos tr:hover {
+    background-color: #f1f8f4;
+}
+
+/* Tabla de usuarios registrados */
+#tabla-usuarios table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+#tabla-usuarios th {
+    background-color: #176b45;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+#tabla-usuarios td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    color: #333333;
+}
+
+#tabla-usuarios tr:hover {
+    background-color: #f1f8f4;
+}
+
+/* Tabla de parqueaderos registrados */
+#tabla-parqueaderos table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+#tabla-parqueaderos th {
+    background-color: #176b45;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+#tabla-parqueaderos td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    color: #333333;
+}
+
+#tabla-parqueaderos tr:hover {
+    background-color: #f1f8f4;
+}
+
+/* Tabla de cupos registrados */
+#tabla-cupos table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+#tabla-cupos th {
+    background-color: #176b45;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+#tabla-cupos td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    color: #333333;
+}
+
+#tabla-cupos tr:hover {
+    background-color: #f1f8f4;
+}
+
+
+/* Tabla de tickets registrados */
+#tabla-tickets table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+#tabla-tickets th {
+    background-color: #176b45;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+#tabla-tickets td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    color: #333333;
+}
+
+#tabla-tickets tr:hover {
+    background-color: #f1f8f4;
+}
+
+
+/* Tabla de tarifas registradas */
+#tabla-tarifas table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+#tabla-tarifas th {
+    background-color: #176b45;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+#tabla-tarifas td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    color: #333333;
+}
+
+#tabla-tarifas tr:hover {
+    background-color: #f1f8f4;
+}
+
+
+/* Tabla de pagos registrados */
+#tabla-pagos table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+#tabla-pagos th {
+    background-color: #176b45;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+#tabla-pagos td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    color: #333333;
+}
+
+#tabla-pagos tr:hover {
+    background-color: #f1f8f4;
+}
+
+
+/* Tabla de roles registrados */
+#tabla-roles table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+#tabla-roles th {
+    background-color: #176b45;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+#tabla-roles td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    color: #333333;
+}
+
+#tabla-roles tr:hover {
+    background-color: #f1f8f4;
+}

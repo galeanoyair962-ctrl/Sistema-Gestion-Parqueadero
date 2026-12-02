@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark - Gestión de Parqueaderos</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="encabezado">
+        <div class="logo">
+            <h1>SmartPark</h1>
+            <p>Sistema de Gestión Integral para el Control Vehicular en Parqueaderos</p>
+        </div>
+        <div class="usuario">Administrador</div>
+    </header>
+
+    <div class="contenedor">
+
+        <aside class="menu">
+            <h2>Menú principal</h2>
+            <nav>
+                <a href="#inicio">Inicio</a>
+                <a href="#usuarios">Usuarios</a>
+                <a href="#vehiculos">Vehículos</a>
+                <a href="#lista-parqueaderos">Parqueaderos</a>
+                <a href="#lista-cupos">Cupos</a>
+                <a href="#lista-tickets">Tickets</a>
+                <a href="#lista-tarifas">Tarifas</a>
+                <a href="#lista-pagos">Pagos</a>
+                <a href="#lista-roles">Roles</a>
+            </nav>
+        </aside>
+
+        <main class="contenido">
+
+            <section class="bienvenida" id="inicio">
+                <h2>Bienvenido a SmartPark</h2>
+                <p>Plataforma para administrar y controlar las operaciones del parqueadero.</p>
+            </section>
+
+            <section class="lista-vehiculos" id="usuarios">
+                <h2>Usuarios registrados</h2>
+                <div id="tabla-usuarios">Cargando usuarios...</div>
+            </section>
+
+            <section class="lista-vehiculos" id="vehiculos">
+                <h2>Vehículos registrados</h2>
+                <div id="tabla-vehiculos">Cargando vehículos...</div>
+            </section>
+
+            <section class="lista-vehiculos" id="lista-parqueaderos">
+                <h2>Parqueaderos registrados</h2>
+                <div id="tabla-parqueaderos">Cargando parqueaderos...</div>
+            </section>
+
+            <section class="lista-vehiculos" id="lista-cupos">
+                <h2>Cupos registrados</h2>
+                <div id="tabla-cupos">Cargando cupos...</div>
+            </section>
+
+            <section class="lista-vehiculos" id="lista-tickets">
+                <h2>Tickets registrados</h2>
+                <div id="tabla-tickets">Cargando tickets...</div>
+            </section>
+
+            <section class="lista-vehiculos" id="lista-tarifas">
+                <h2>Tarifas registradas</h2>
+                <div id="tabla-tarifas">Cargando tarifas...</div>
+            </section>
+
+            <section class="lista-vehiculos" id="lista-pagos">
+                <h2>Pagos registrados</h2>
+                <div id="tabla-pagos">Cargando pagos...</div>
+            </section>
+
+            <!-- Módulo de roles -->
+            <section class="lista-vehiculos" id="lista-roles">
+                <h2>Roles registrados</h2>
+                <div id="tabla-roles">Cargando roles...</div>
+            </section>
+
+            <section class="modulos">
+                <h2>Módulos del sistema</h2>
+
+                <div class="estadisticas">
+
+                    <div class="tarjeta">
+                        <h3>Usuarios</h3>
+                        <p>Gestión de usuarios del sistema.</p>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>Vehículos</h3>
+                        <p>Registro y consulta de vehículos.</p>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>Parqueaderos</h3>
+                        <p>Administración de parqueaderos.</p>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>Cupos</h3>
+                        <p>Control de espacios disponibles.</p>
+                    </div>
+
+                    <div class="tarjeta" id="tickets">
+                        <h3>Tickets</h3>
+                        <p>Registro de entradas y salidas.</p>
+                    </div>
+
+                    <div class="tarjeta" id="tarifas">
+                        <h3>Tarifas</h3>
+                        <p>Administración de tarifas.</p>
+                    </div>
+
+                    <div class="tarjeta" id="pagos">
+                        <h3>Pagos</h3>
+                        <p>Control de pagos realizados.</p>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>Roles</h3>
+                        <p>Administración de permisos y roles.</p>
+                    </div>
+
+                </div>
+            </section>
+
+            <footer>
+                <p>SmartPark - Proyecto ADSO SENA 2026</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+
+</body>
+</html>
