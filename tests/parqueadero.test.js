@@ -54,6 +54,9 @@ function crearRespuesta() {
 function reiniciarSimulaciones() {
     parqueaderoGuardado = null;
     parqueaderosConsultados = [];
+
+    // Restaurar consulta normal
+    ParqueaderoSimulado.find = async () => parqueaderosConsultados;
 }
 
 // PRUEBA 1: Campos obligatorios
@@ -97,7 +100,7 @@ test("Debe rechazar una capacidad igual a cero", async () => {
     assert.equal(res.statusCode, 400);
     assert.equal(
         res.datos.mensaje,
-        "Todos los campos obligatorios deben estar completos"
+        "La capacidad total debe ser un número entero mayor que cero"
     );
 });
 
@@ -199,8 +202,10 @@ test("Debe responder con error si falla la consulta de parqueaderos", async () =
         res.datos.mensaje,
         "Error al consultar los parqueaderos"
     );
+
+    // Verificar que no se expongan detalles internos
     assert.equal(
         res.datos.error,
-        "Error simulado de consulta"
+        undefined
     );
 });

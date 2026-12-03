@@ -15,9 +15,38 @@ const registrarUsuario = async (req, res) => {
             });
         }
 
+        // Validar tipos de datos
+        if (
+            typeof nombre !== "string" ||
+            typeof correo !== "string" ||
+            typeof password !== "string" ||
+            typeof rol !== "string"
+        ) {
+            return res.status(400).json({
+                mensaje: "Los datos enviados no tienen un formato válido"
+            });
+        }
+
+        // Normalizar datos
+        const nombreNormalizado = nombre.trim();
+        const correoNormalizado = correo.trim().toLowerCase();
+
+        if (!nombreNormalizado || !correoNormalizado) {
+            return res.status(400).json({
+                mensaje: "El nombre y el correo son obligatorios"
+            });
+        }
+
+        // Validar longitud de contraseña
+        if (password.length < 8) {
+            return res.status(400).json({
+                mensaje: "La contraseña debe tener mínimo 8 caracteres"
+            });
+        }
+
         // Verificar si el correo ya existe
         const usuarioExistente = await Usuario.findOne({
-            correo: correo.toLowerCase().trim()
+            correo: correoNormalizado
         });
 
         if (usuarioExistente) {
@@ -40,15 +69,15 @@ const registrarUsuario = async (req, res) => {
 
         // Crear usuario
         const nuevoUsuario = new Usuario({
-            nombre,
-            correo,
+            nombre: nombreNormalizado,
+            correo: correoNormalizado,
             password: passwordEncriptada,
             rol
         });
 
         await nuevoUsuario.save();
 
-        res.status(201).json({
+        return res.status(201).json({
             mensaje: "Usuario registrado correctamente",
             usuario: {
                 id: nuevoUsuario._id,
@@ -60,9 +89,10 @@ const registrarUsuario = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al registrar el usuario",
-            error: error.message
+        console.error("Error al registrar usuario:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno al registrar el usuario"
         });
     }
 };
@@ -74,12 +104,13 @@ const listarUsuarios = async (req, res) => {
             .select("-password")
             .populate("rol", "nombre descripcion");
 
-        res.status(200).json(usuarios);
+        return res.status(200).json(usuarios);
 
     } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al consultar los usuarios",
-            error: error.message
+        console.error("Error al consultar usuarios:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno al consultar los usuarios"
         });
     }
 };

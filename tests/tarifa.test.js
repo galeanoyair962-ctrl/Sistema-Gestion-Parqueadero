@@ -8,6 +8,7 @@ let tarifaExistente;
 let errorFindOne;
 let errorFind;
 let tarifasRegistradas;
+let errorSave;
 
 class TarifaSimulada {
     constructor(datos) {
@@ -40,14 +41,12 @@ class TarifaSimulada {
     }
 }
 
-let errorSave;
-
-const { crearTarifa, listarTarifas } = proxyquire(
-    "../src/controllers/tarifaController",
-    {
-        "../models/Tarifa": TarifaSimulada
-    }
-);
+const {
+    crearTarifa,
+    listarTarifas
+} = proxyquire("../src/controllers/tarifaController", {
+    "../models/Tarifa": TarifaSimulada
+});
 
 // Crear respuesta simulada de Express
 function crearRespuesta() {
@@ -76,7 +75,7 @@ function reiniciarSimulaciones() {
     tarifasRegistradas = [];
 }
 
-// 1. Validar campos obligatorios
+// PRUEBA 1: Campos obligatorios
 test("Debe rechazar la creación si faltan campos obligatorios", async () => {
     reiniciarSimulaciones();
 
@@ -98,7 +97,7 @@ test("Debe rechazar la creación si faltan campos obligatorios", async () => {
     );
 });
 
-// 2. Validar tipo de vehículo
+// PRUEBA 2: Tipo de vehículo no permitido
 test("Debe rechazar un tipo de vehículo no permitido", async () => {
     reiniciarSimulaciones();
 
@@ -120,7 +119,7 @@ test("Debe rechazar un tipo de vehículo no permitido", async () => {
     );
 });
 
-// 3. Validar valor por hora
+// PRUEBA 3: Valor por hora igual a cero
 test("Debe rechazar un valor por hora igual a cero", async () => {
     reiniciarSimulaciones();
 
@@ -142,7 +141,7 @@ test("Debe rechazar un valor por hora igual a cero", async () => {
     );
 });
 
-// 4. Rechazar valores negativos
+// PRUEBA 4: Valores negativos
 test("Debe rechazar un valor por hora negativo", async () => {
     reiniciarSimulaciones();
 
@@ -164,7 +163,7 @@ test("Debe rechazar un valor por hora negativo", async () => {
     );
 });
 
-// 5. Rechazar valores que no sean numéricos
+// PRUEBA 5: Valores no numéricos
 test("Debe rechazar un valor por hora que no sea numérico", async () => {
     reiniciarSimulaciones();
 
@@ -186,7 +185,7 @@ test("Debe rechazar un valor por hora que no sea numérico", async () => {
     );
 });
 
-// 6. Evitar tarifas duplicadas
+// PRUEBA 6: Tarifas duplicadas
 test("Debe rechazar una tarifa que ya existe para el tipo de vehículo", async () => {
     reiniciarSimulaciones();
 
@@ -213,7 +212,7 @@ test("Debe rechazar una tarifa que ya existe para el tipo de vehículo", async (
     );
 });
 
-// 7. Crear tarifa correctamente
+// PRUEBA 7: Registro correcto
 test("Debe registrar correctamente una tarifa", async () => {
     reiniciarSimulaciones();
 
@@ -243,7 +242,7 @@ test("Debe registrar correctamente una tarifa", async () => {
     assert.equal(tarifasRegistradas.length, 1);
 });
 
-// 8. Manejar error al registrar
+// PRUEBA 8: Error al registrar
 test("Debe manejar errores al registrar una tarifa", async () => {
     reiniciarSimulaciones();
 
@@ -265,13 +264,12 @@ test("Debe manejar errores al registrar una tarifa", async () => {
         res.datos.mensaje,
         "Error al registrar la tarifa"
     );
-    assert.equal(
-        res.datos.error,
-        "Error de prueba al guardar"
-    );
+
+    // Verificar que no se expongan detalles internos
+    assert.equal(res.datos.error, undefined);
 });
 
-// 9. Consultar tarifas correctamente
+// PRUEBA 9: Consulta correcta
 test("Debe consultar todas las tarifas", async () => {
     reiniciarSimulaciones();
 
@@ -297,7 +295,7 @@ test("Debe consultar todas las tarifas", async () => {
     assert.equal(res.datos[1].tipoVehiculo, "motocicleta");
 });
 
-// 10. Manejar error al consultar
+// PRUEBA 10: Error al consultar
 test("Debe manejar errores al consultar las tarifas", async () => {
     reiniciarSimulaciones();
 
@@ -313,8 +311,7 @@ test("Debe manejar errores al consultar las tarifas", async () => {
         res.datos.mensaje,
         "Error al consultar las tarifas"
     );
-    assert.equal(
-        res.datos.error,
-        "Error de prueba al consultar"
-    );
+
+    // Verificar que no se expongan detalles internos
+    assert.equal(res.datos.error, undefined);
 });

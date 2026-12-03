@@ -173,6 +173,7 @@ test("Debe consultar correctamente los roles registrados", async () => {
     assert.equal(res.datos[1].nombre, "supervisor");
 });
 
+
 // PRUEBA 5: Error al consultar roles
 test("Debe responder con error si falla la consulta de roles", async () => {
     reiniciarSimulaciones();
@@ -187,12 +188,15 @@ test("Debe responder con error si falla la consulta de roles", async () => {
     await listarRoles(req, res);
 
     assert.equal(res.statusCode, 500);
+
     assert.equal(
         res.datos.mensaje,
         "Error al consultar los roles"
     );
+
+    // Verificar que no se expongan detalles internos
     assert.equal(
         res.datos.error,
-        "Error simulado de consulta"
+        undefined
     );
 });

@@ -1,4 +1,6 @@
 
+const mongoose = require("mongoose");
+
 const Ticket = require("../models/Ticket");
 const Vehiculo = require("../models/Vehiculo");
 const Parqueadero = require("../models/Parqueadero");
@@ -7,12 +9,23 @@ const Cupo = require("../models/Cupo");
 // Registrar la entrada de un vehículo
 const registrarEntrada = async (req, res) => {
     try {
-        const { vehiculo, parqueadero, cupo } = req.body;
+        const { vehiculo, parqueadero, cupo } = req.body || {};
 
         // Validar campos obligatorios
         if (!vehiculo || !parqueadero || !cupo) {
             return res.status(400).json({
                 mensaje: "El vehículo, parqueadero y cupo son obligatorios"
+            });
+        }
+
+        // Validar formato de los identificadores
+        if (
+            !mongoose.Types.ObjectId.isValid(vehiculo) ||
+            !mongoose.Types.ObjectId.isValid(parqueadero) ||
+            !mongoose.Types.ObjectId.isValid(cupo)
+        ) {
+            return res.status(400).json({
+                mensaje: "Uno o varios identificadores no son válidos"
             });
         }
 
@@ -44,14 +57,17 @@ const registrarEntrada = async (req, res) => {
         }
 
         // Verificar que el cupo pertenezca al parqueadero
-        if (cupoExistente.parqueadero.toString() !== parqueadero) {
+        if (String(cupoExistente.parqueadero) !== String(parqueadero)) {
             return res.status(400).json({
                 mensaje: "El cupo no pertenece a este parqueadero"
             });
         }
 
         // Verificar que el tipo de vehículo coincida con el cupo
-        if (cupoExistente.tipoVehiculo !== vehiculoExistente.tipoVehiculo) {
+        if (
+            cupoExistente.tipoVehiculo !==
+            vehiculoExistente.tipoVehiculo
+        ) {
             return res.status(400).json({
                 mensaje: "El tipo de vehículo no coincide con el cupo"
             });
@@ -89,15 +105,16 @@ const registrarEntrada = async (req, res) => {
         cupoExistente.estado = "ocupado";
         await cupoExistente.save();
 
-        res.status(201).json({
+        return res.status(201).json({
             mensaje: "Entrada del vehículo registrada correctamente",
             ticket: nuevoTicket
         });
 
     } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al registrar la entrada",
-            error: error.message
+        console.error("Error al registrar la entrada:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno al registrar la entrada"
         });
     }
 };
@@ -110,12 +127,13 @@ const listarTickets = async (req, res) => {
             .populate("parqueadero", "nombre direccion ciudad")
             .populate("cupo", "numero tipoVehiculo estado");
 
-        res.status(200).json(tickets);
+        return res.status(200).json(tickets);
 
     } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al consultar los tickets",
-            error: error.message
+        console.error("Error al consultar los tickets:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno al consultar los tickets"
         });
     }
 };
@@ -124,6 +142,13 @@ const listarTickets = async (req, res) => {
 const registrarSalida = async (req, res) => {
     try {
         const { id } = req.params;
+
+        // Validar identificador del ticket
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                mensaje: "El identificador del ticket no es válido"
+            });
+        }
 
         // Buscar el ticket
         const ticket = await Ticket.findById(id);
@@ -150,7 +175,7 @@ const registrarSalida = async (req, res) => {
             });
         }
 
-        // Registrar la fecha de salida
+        // Registrar la fecha de salida y cerrar el ticket
         ticket.fechaSalida = new Date();
         ticket.estado = "cerrado";
 
@@ -160,15 +185,16 @@ const registrarSalida = async (req, res) => {
         cupo.estado = "disponible";
         await cupo.save();
 
-        res.status(200).json({
+        return res.status(200).json({
             mensaje: "Salida del vehículo registrada correctamente",
             ticket
         });
 
     } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al registrar la salida",
-            error: error.message
+        console.error("Error al registrar la salida:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno al registrar la salida"
         });
     }
 };

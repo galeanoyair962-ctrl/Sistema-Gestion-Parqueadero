@@ -3,6 +3,7 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 const path = require("path");
 const conectarDB = require("./config/database");
 
@@ -19,21 +20,27 @@ const pagoRoutes = require("./routes/pagoRoutes");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Configuraciones
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Configuración de seguridad HTTP
+app.use(helmet({
+    contentSecurityPolicy: false
+}));
+
+// Configuración CORS
+app.use(cors({
+    origin: process.env.CLIENT_URL || `http://localhost:${PORT}`,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+// Configuración para recibir datos
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({
+    extended: true,
+    limit: "10kb"
+}));
 
 // Servir los archivos del frontend
 app.use(express.static(path.join(__dirname, "../public")));
-
-// Ruta principal
-app.get("/", (req, res) => {
-    res.json({
-        mensaje: "Sistema de Gestión Integral para el Control Vehicular en Parqueaderos",
-        estado: "Servidor funcionando correctamente"
-    });
-});
 
 // Rutas del sistema
 app.use("/api/usuarios", usuarioRoutes);
@@ -45,13 +52,51 @@ app.use("/api/tickets", ticketRoutes);
 app.use("/api/tarifas", tarifaRoutes);
 app.use("/api/pagos", pagoRoutes);
 
-// Iniciar servidor
-const iniciarServidor = async () => {
-    await conectarDB();
-
-    app.listen(PORT, () => {
-        console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+// Ruta para recursos API inexistentes
+app.use("/api", (req, res) => {
+    res.status(404).json({
+        mensaje: "La ruta solicitada no existe"
     });
+});
+
+// Manejo de errores generales
+app.use((error, req, res, next) => {
+    console.error("Error del servidor:", error.message);
+
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({
+            mensaje: "El formato de los datos enviados no es válido"
+        });
+    }
+
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({
+            mensaje: "Los datos enviados superan el tamaño permitido"
+        });
+    }
+
+    res.status(error.status || 500).json({
+        mensaje: "Ocurrió un error interno en el servidor"
+    });
+});
+
+// Iniciar servidor después de conectar la base de datos
+const iniciarServidor = async () => {
+    try {
+        await conectarDB();
+
+        app.listen(PORT, () => {
+            console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("No fue posible iniciar el servidor:", error.message);
+        process.exit(1);
+    }
 };
 
 iniciarServidor();

@@ -1,4 +1,6 @@
 
+const mongoose = require("mongoose");
+
 const Pago = require("../models/Pago");
 const Ticket = require("../models/Ticket");
 const Tarifa = require("../models/Tarifa");
@@ -6,29 +8,42 @@ const Tarifa = require("../models/Tarifa");
 // Registrar el pago de un vehículo
 const registrarPago = async (req, res) => {
     try {
-        const { ticket, metodoPago } = req.body;
+        const { ticket, metodoPago } = req.body || {};
 
         // Validar campos obligatorios
-        if (!ticket || !metodoPago) {
+        if (
+            !ticket ||
+            typeof metodoPago !== "string" ||
+            !metodoPago.trim()
+        ) {
             return res.status(400).json({
                 mensaje: "El ticket y el método de pago son obligatorios"
             });
         }
 
-        // Validar método de pago
+        // Validar identificador del ticket
+        if (!mongoose.Types.ObjectId.isValid(ticket)) {
+            return res.status(400).json({
+                mensaje: "El identificador del ticket no es válido"
+            });
+        }
+
+        // Normalizar método de pago
+        const metodoNormalizado = metodoPago.trim().toLowerCase();
+
         const metodosPermitidos = [
             "efectivo",
             "tarjeta",
             "transferencia"
         ];
 
-        if (!metodosPermitidos.includes(metodoPago)) {
+        if (!metodosPermitidos.includes(metodoNormalizado)) {
             return res.status(400).json({
                 mensaje: "El método de pago no es válido"
             });
         }
 
-        // Buscar el ticket
+        // Buscar el ticket y sus datos del vehículo
         const ticketExistente = await Ticket.findById(ticket)
             .populate("vehiculo", "placa tipoVehiculo");
 
@@ -45,6 +60,17 @@ const registrarPago = async (req, res) => {
             });
         }
 
+        // Verificar que el vehículo esté asociado al ticket
+        if (
+            !ticketExistente.vehiculo ||
+            !ticketExistente.vehiculo.tipoVehiculo ||
+            !ticketExistente.vehiculo.placa
+        ) {
+            return res.status(400).json({
+                mensaje: "El ticket no tiene un vehículo válido asociado"
+            });
+        }
+
         // Verificar que no exista un pago para este ticket
         const pagoExistente = await Pago.findOne({ ticket });
 
@@ -54,7 +80,7 @@ const registrarPago = async (req, res) => {
             });
         }
 
-        // Buscar la tarifa según el tipo de vehículo
+        // Buscar la tarifa activa según el tipo de vehículo
         const tarifa = await Tarifa.findOne({
             tipoVehiculo: ticketExistente.vehiculo.tipoVehiculo,
             estado: "activo"
@@ -66,13 +92,26 @@ const registrarPago = async (req, res) => {
             });
         }
 
+        // Validar el valor de la tarifa
+        const valorHora = Number(tarifa.valorHora);
+
+        if (!Number.isFinite(valorHora) || valorHora <= 0) {
+            return res.status(400).json({
+                mensaje: "El valor de la tarifa no es válido"
+            });
+        }
+
         // Calcular el tiempo de permanencia
         const fechaEntrada = new Date(ticketExistente.fechaEntrada);
         const fechaSalida = new Date(ticketExistente.fechaSalida);
 
-        const tiempoMilisegundos = fechaSalida - fechaEntrada;
+        const tiempoMilisegundos =
+            fechaSalida.getTime() - fechaEntrada.getTime();
 
-        if (!Number.isFinite(tiempoMilisegundos) || tiempoMilisegundos <= 0) {
+        if (
+            !Number.isFinite(tiempoMilisegundos) ||
+            tiempoMilisegundos <= 0
+        ) {
             return res.status(400).json({
                 mensaje: "Las fechas del ticket no son válidas"
             });
@@ -84,35 +123,42 @@ const registrarPago = async (req, res) => {
         );
 
         // Calcular el valor total
-        const valorTotal = horas * tarifa.valorHora;
+        const valorTotal = horas * valorHora;
+
+        if (!Number.isFinite(valorTotal) || valorTotal <= 0) {
+            return res.status(400).json({
+                mensaje: "No fue posible calcular el valor del pago"
+            });
+        }
 
         // Crear el pago
         const nuevoPago = new Pago({
             ticket,
             valorTotal,
-            metodoPago,
+            metodoPago: metodoNormalizado,
             estado: "pagado"
         });
 
         await nuevoPago.save();
 
-        res.status(201).json({
+        return res.status(201).json({
             mensaje: "Pago registrado correctamente",
             detalle: {
                 vehiculo: ticketExistente.vehiculo.placa,
                 tipoVehiculo: ticketExistente.vehiculo.tipoVehiculo,
                 horasCobradas: horas,
-                valorPorHora: tarifa.valorHora,
+                valorPorHora: valorHora,
                 valorTotal,
-                metodoPago
+                metodoPago: metodoNormalizado
             },
             pago: nuevoPago
         });
 
     } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al registrar el pago",
-            error: error.message
+        console.error("Error al registrar el pago:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno al registrar el pago"
         });
     }
 };
@@ -135,12 +181,13 @@ const listarPagos = async (req, res) => {
                 ]
             });
 
-        res.status(200).json(pagos);
+        return res.status(200).json(pagos);
 
     } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al consultar los pagos",
-            error: error.message
+        console.error("Error al consultar los pagos:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno al consultar los pagos"
         });
     }
 };

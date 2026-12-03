@@ -3,6 +3,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const proxyquire = require("proxyquire").noCallThru();
 
+const ID_TICKET = "507f1f77bcf86cd799439011";
+
 let pagoCreado;
 let pagoGuardado;
 let ticketSimulado;
@@ -15,7 +17,7 @@ let errorConsultar;
 class PagoSimulado {
     constructor(datos) {
         pagoCreado = datos;
-        this._id = "pago123";
+        this._id = "507f1f77bcf86cd799439012";
         Object.assign(this, datos);
     }
 
@@ -115,6 +117,7 @@ function reiniciarSimulaciones() {
     errorConsultar = null;
 }
 
+// PRUEBA 1
 test("Debe rechazar el registro si faltan campos obligatorios", async () => {
     reiniciarSimulaciones();
 
@@ -136,12 +139,13 @@ test("Debe rechazar el registro si faltan campos obligatorios", async () => {
     );
 });
 
+// PRUEBA 2
 test("Debe rechazar un método de pago no permitido", async () => {
     reiniciarSimulaciones();
 
     const req = {
         body: {
-            ticket: "ticket123",
+            ticket: ID_TICKET,
             metodoPago: "cheque"
         }
     };
@@ -157,13 +161,14 @@ test("Debe rechazar un método de pago no permitido", async () => {
     );
 });
 
+// PRUEBA 3
 test("Debe rechazar el pago si el ticket no existe", async () => {
     reiniciarSimulaciones();
     ticketSimulado = null;
 
     const req = {
         body: {
-            ticket: "ticket123",
+            ticket: ID_TICKET,
             metodoPago: "efectivo"
         }
     };
@@ -176,13 +181,14 @@ test("Debe rechazar el pago si el ticket no existe", async () => {
     assert.equal(res.datos.mensaje, "El ticket no existe");
 });
 
+// PRUEBA 4
 test("Debe rechazar el pago si el ticket todavía está abierto", async () => {
     reiniciarSimulaciones();
     ticketSimulado.estado = "abierto";
 
     const req = {
         body: {
-            ticket: "ticket123",
+            ticket: ID_TICKET,
             metodoPago: "efectivo"
         }
     };
@@ -198,6 +204,7 @@ test("Debe rechazar el pago si el ticket todavía está abierto", async () => {
     );
 });
 
+// PRUEBA 5
 test("Debe rechazar un ticket que ya tiene un pago registrado", async () => {
     reiniciarSimulaciones();
     pagoEncontrado = {
@@ -206,7 +213,7 @@ test("Debe rechazar un ticket que ya tiene un pago registrado", async () => {
 
     const req = {
         body: {
-            ticket: "ticket123",
+            ticket: ID_TICKET,
             metodoPago: "efectivo"
         }
     };
@@ -222,13 +229,14 @@ test("Debe rechazar un ticket que ya tiene un pago registrado", async () => {
     );
 });
 
+// PRUEBA 6
 test("Debe rechazar el pago si no existe una tarifa activa", async () => {
     reiniciarSimulaciones();
     tarifaSimulada = null;
 
     const req = {
         body: {
-            ticket: "ticket123",
+            ticket: ID_TICKET,
             metodoPago: "efectivo"
         }
     };
@@ -244,6 +252,7 @@ test("Debe rechazar el pago si no existe una tarifa activa", async () => {
     );
 });
 
+// PRUEBA 7
 test("Debe rechazar el pago si las fechas del ticket no son válidas", async () => {
     reiniciarSimulaciones();
 
@@ -252,7 +261,7 @@ test("Debe rechazar el pago si las fechas del ticket no son válidas", async () 
 
     const req = {
         body: {
-            ticket: "ticket123",
+            ticket: ID_TICKET,
             metodoPago: "efectivo"
         }
     };
@@ -268,12 +277,13 @@ test("Debe rechazar el pago si las fechas del ticket no son válidas", async () 
     );
 });
 
+// PRUEBA 8
 test("Debe registrar correctamente un pago y calcular las horas cobradas", async () => {
     reiniciarSimulaciones();
 
     const req = {
         body: {
-            ticket: "ticket123",
+            ticket: ID_TICKET,
             metodoPago: "efectivo"
         }
     };
@@ -300,13 +310,14 @@ test("Debe registrar correctamente un pago y calcular las horas cobradas", async
     assert.equal(pagoCreado.estado, "pagado");
 });
 
-test("Debe manejar errores al registrar un pago", async () => {
+// PRUEBA 9
+test("Debe manejar errores al registrar un pago sin exponer detalles internos", async () => {
     reiniciarSimulaciones();
     errorGuardar = "Error de prueba";
 
     const req = {
         body: {
-            ticket: "ticket123",
+            ticket: ID_TICKET,
             metodoPago: "efectivo"
         }
     };
@@ -318,11 +329,12 @@ test("Debe manejar errores al registrar un pago", async () => {
     assert.equal(res.statusCode, 500);
     assert.equal(
         res.datos.mensaje,
-        "Error al registrar el pago"
+        "Error interno al registrar el pago"
     );
-    assert.equal(res.datos.error, "Error de prueba");
+    assert.equal(res.datos.error, undefined);
 });
 
+// PRUEBA 10
 test("Debe consultar correctamente todos los pagos", async () => {
     reiniciarSimulaciones();
 
@@ -344,7 +356,8 @@ test("Debe consultar correctamente todos los pagos", async () => {
     assert.deepEqual(res.datos, pagosConsultados);
 });
 
-test("Debe manejar errores al consultar los pagos", async () => {
+// PRUEBA 11
+test("Debe manejar errores al consultar los pagos sin exponer detalles internos", async () => {
     reiniciarSimulaciones();
     errorConsultar = "Error de consulta";
 
@@ -356,7 +369,27 @@ test("Debe manejar errores al consultar los pagos", async () => {
     assert.equal(res.statusCode, 500);
     assert.equal(
         res.datos.mensaje,
-        "Error al consultar los pagos"
+        "Error interno al consultar los pagos"
     );
-    assert.equal(res.datos.error, "Error de consulta");
+    assert.equal(res.datos.error, undefined);
+});
+
+// PRUEBA 12
+test("Debe normalizar el método de pago antes de registrarlo", async () => {
+    reiniciarSimulaciones();
+
+    const req = {
+        body: {
+            ticket: ID_TICKET,
+            metodoPago: " EFECTIVO "
+        }
+    };
+
+    const res = crearRespuesta();
+
+    await registrarPago(req, res);
+
+    assert.equal(res.statusCode, 201);
+    assert.equal(pagoCreado.metodoPago, "efectivo");
+    assert.equal(res.datos.detalle.metodoPago, "efectivo");
 });

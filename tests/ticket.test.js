@@ -3,7 +3,11 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const proxyquire = require("proxyquire").noCallThru();
 
-// Variables para simular los datos
+const ID_VEHICULO = "507f1f77bcf86cd799439011";
+const ID_PARQUEADERO = "507f1f77bcf86cd799439012";
+const ID_CUPO = "507f1f77bcf86cd799439013";
+const ID_TICKET = "507f1f77bcf86cd799439014";
+
 let ticketGuardado = null;
 let ticketEncontrado = null;
 let ticketAbierto = null;
@@ -12,15 +16,13 @@ let vehiculoEncontrado = null;
 let parqueaderoEncontrado = null;
 let cupoEncontrado = null;
 
-let cuposConsultados = [];
 let ticketsConsultados = [];
 let errorConsultaTickets = false;
 
-// Modelo Ticket simulado
 class TicketSimulado {
     constructor(datos) {
         Object.assign(this, datos);
-        this._id = "ticket123";
+        this._id = ID_TICKET;
         this.estado = "abierto";
         this.fechaEntrada = new Date();
     }
@@ -60,21 +62,18 @@ class TicketSimulado {
     }
 }
 
-// Modelo Vehiculo simulado
 class VehiculoSimulado {
     static async findById() {
         return vehiculoEncontrado;
     }
 }
 
-// Modelo Parqueadero simulado
 class ParqueaderoSimulado {
     static async findById() {
         return parqueaderoEncontrado;
     }
 }
 
-// Modelo Cupo simulado
 class CupoSimulado {
     static async findById() {
         return cupoEncontrado;
@@ -85,7 +84,6 @@ class CupoSimulado {
     }
 }
 
-// Cargar controlador con modelos simulados
 const {
     registrarEntrada,
     listarTickets,
@@ -97,7 +95,6 @@ const {
     "../models/Cupo": CupoSimulado
 });
 
-// Simular respuesta de Express
 function crearRespuesta() {
     return {
         statusCode: 200,
@@ -115,20 +112,19 @@ function crearRespuesta() {
     };
 }
 
-// Preparar datos válidos para registrar una entrada
 function prepararEntrada() {
     vehiculoEncontrado = {
-        _id: "vehiculo123",
+        _id: ID_VEHICULO,
         tipoVehiculo: "carro"
     };
 
     parqueaderoEncontrado = {
-        _id: "parqueadero123"
+        _id: ID_PARQUEADERO
     };
 
     cupoEncontrado = {
-        _id: "cupo123",
-        parqueadero: "parqueadero123",
+        _id: ID_CUPO,
+        parqueadero: ID_PARQUEADERO,
         tipoVehiculo: "carro",
         estado: "disponible",
         async save() {
@@ -137,7 +133,6 @@ function prepararEntrada() {
     };
 }
 
-// Reiniciar simulaciones
 function reiniciarSimulaciones() {
     ticketGuardado = null;
     ticketEncontrado = null;
@@ -147,18 +142,17 @@ function reiniciarSimulaciones() {
     parqueaderoEncontrado = null;
     cupoEncontrado = null;
 
-    cuposConsultados = [];
     ticketsConsultados = [];
     errorConsultaTickets = false;
 }
 
-// PRUEBA 1: Campos obligatorios
+// PRUEBA 1
 test("Debe rechazar la entrada si faltan campos obligatorios", async () => {
     reiniciarSimulaciones();
 
     const req = {
         body: {
-            vehiculo: "vehiculo123"
+            vehiculo: ID_VEHICULO
         }
     };
 
@@ -173,15 +167,15 @@ test("Debe rechazar la entrada si faltan campos obligatorios", async () => {
     );
 });
 
-// PRUEBA 2: Vehículo inexistente
+// PRUEBA 2
 test("Debe rechazar la entrada si el vehículo no existe", async () => {
     reiniciarSimulaciones();
 
     const req = {
         body: {
-            vehiculo: "vehiculo123",
-            parqueadero: "parqueadero123",
-            cupo: "cupo123"
+            vehiculo: ID_VEHICULO,
+            parqueadero: ID_PARQUEADERO,
+            cupo: ID_CUPO
         }
     };
 
@@ -193,7 +187,7 @@ test("Debe rechazar la entrada si el vehículo no existe", async () => {
     assert.equal(res.datos.mensaje, "El vehículo no existe");
 });
 
-// PRUEBA 3: Parqueadero inexistente
+// PRUEBA 3
 test("Debe rechazar la entrada si el parqueadero no existe", async () => {
     reiniciarSimulaciones();
 
@@ -203,9 +197,9 @@ test("Debe rechazar la entrada si el parqueadero no existe", async () => {
 
     const req = {
         body: {
-            vehiculo: "vehiculo123",
-            parqueadero: "parqueadero123",
-            cupo: "cupo123"
+            vehiculo: ID_VEHICULO,
+            parqueadero: ID_PARQUEADERO,
+            cupo: ID_CUPO
         }
     };
 
@@ -217,7 +211,7 @@ test("Debe rechazar la entrada si el parqueadero no existe", async () => {
     assert.equal(res.datos.mensaje, "El parqueadero no existe");
 });
 
-// PRUEBA 4: Cupo inexistente
+// PRUEBA 4
 test("Debe rechazar la entrada si el cupo no existe", async () => {
     reiniciarSimulaciones();
 
@@ -226,14 +220,14 @@ test("Debe rechazar la entrada si el cupo no existe", async () => {
     };
 
     parqueaderoEncontrado = {
-        _id: "parqueadero123"
+        _id: ID_PARQUEADERO
     };
 
     const req = {
         body: {
-            vehiculo: "vehiculo123",
-            parqueadero: "parqueadero123",
-            cupo: "cupo123"
+            vehiculo: ID_VEHICULO,
+            parqueadero: ID_PARQUEADERO,
+            cupo: ID_CUPO
         }
     };
 
@@ -245,18 +239,18 @@ test("Debe rechazar la entrada si el cupo no existe", async () => {
     assert.equal(res.datos.mensaje, "El cupo no existe");
 });
 
-// PRUEBA 5: Cupo de otro parqueadero
+// PRUEBA 5
 test("Debe rechazar un cupo que no pertenece al parqueadero", async () => {
     reiniciarSimulaciones();
 
     prepararEntrada();
-    cupoEncontrado.parqueadero = "otroParqueadero";
+    cupoEncontrado.parqueadero = "507f1f77bcf86cd799439015";
 
     const req = {
         body: {
-            vehiculo: "vehiculo123",
-            parqueadero: "parqueadero123",
-            cupo: "cupo123"
+            vehiculo: ID_VEHICULO,
+            parqueadero: ID_PARQUEADERO,
+            cupo: ID_CUPO
         }
     };
 
@@ -271,7 +265,7 @@ test("Debe rechazar un cupo que no pertenece al parqueadero", async () => {
     );
 });
 
-// PRUEBA 6: Tipo de vehículo diferente
+// PRUEBA 6
 test("Debe rechazar la entrada si el tipo de vehículo no coincide con el cupo", async () => {
     reiniciarSimulaciones();
 
@@ -280,9 +274,9 @@ test("Debe rechazar la entrada si el tipo de vehículo no coincide con el cupo",
 
     const req = {
         body: {
-            vehiculo: "vehiculo123",
-            parqueadero: "parqueadero123",
-            cupo: "cupo123"
+            vehiculo: ID_VEHICULO,
+            parqueadero: ID_PARQUEADERO,
+            cupo: ID_CUPO
         }
     };
 
@@ -297,7 +291,7 @@ test("Debe rechazar la entrada si el tipo de vehículo no coincide con el cupo",
     );
 });
 
-// PRUEBA 7: Cupo ocupado
+// PRUEBA 7
 test("Debe rechazar la entrada si el cupo está ocupado", async () => {
     reiniciarSimulaciones();
 
@@ -306,9 +300,9 @@ test("Debe rechazar la entrada si el cupo está ocupado", async () => {
 
     const req = {
         body: {
-            vehiculo: "vehiculo123",
-            parqueadero: "parqueadero123",
-            cupo: "cupo123"
+            vehiculo: ID_VEHICULO,
+            parqueadero: ID_PARQUEADERO,
+            cupo: ID_CUPO
         }
     };
 
@@ -320,22 +314,22 @@ test("Debe rechazar la entrada si el cupo está ocupado", async () => {
     assert.equal(res.datos.mensaje, "El cupo no está disponible");
 });
 
-// PRUEBA 8: Vehículo con ticket abierto
+// PRUEBA 8
 test("Debe rechazar la entrada si el vehículo ya tiene un ticket abierto", async () => {
     reiniciarSimulaciones();
 
     prepararEntrada();
 
     ticketAbierto = {
-        _id: "ticketAnterior",
+        _id: ID_TICKET,
         estado: "abierto"
     };
 
     const req = {
         body: {
-            vehiculo: "vehiculo123",
-            parqueadero: "parqueadero123",
-            cupo: "cupo123"
+            vehiculo: ID_VEHICULO,
+            parqueadero: ID_PARQUEADERO,
+            cupo: ID_CUPO
         }
     };
 
@@ -350,7 +344,7 @@ test("Debe rechazar la entrada si el vehículo ya tiene un ticket abierto", asyn
     );
 });
 
-// PRUEBA 9: Entrada correcta
+// PRUEBA 9
 test("Debe registrar correctamente la entrada y ocupar el cupo", async () => {
     reiniciarSimulaciones();
 
@@ -358,9 +352,9 @@ test("Debe registrar correctamente la entrada y ocupar el cupo", async () => {
 
     const req = {
         body: {
-            vehiculo: "vehiculo123",
-            parqueadero: "parqueadero123",
-            cupo: "cupo123"
+            vehiculo: ID_VEHICULO,
+            parqueadero: ID_PARQUEADERO,
+            cupo: ID_CUPO
         }
     };
 
@@ -373,23 +367,23 @@ test("Debe registrar correctamente la entrada y ocupar el cupo", async () => {
         res.datos.mensaje,
         "Entrada del vehículo registrada correctamente"
     );
-    assert.equal(ticketGuardado.vehiculo, "vehiculo123");
-    assert.equal(ticketGuardado.parqueadero, "parqueadero123");
-    assert.equal(ticketGuardado.cupo, "cupo123");
+    assert.equal(ticketGuardado.vehiculo, ID_VEHICULO);
+    assert.equal(ticketGuardado.parqueadero, ID_PARQUEADERO);
+    assert.equal(ticketGuardado.cupo, ID_CUPO);
     assert.equal(cupoEncontrado.estado, "ocupado");
 });
 
-// PRUEBA 10: Consulta de tickets
+// PRUEBA 10
 test("Debe consultar correctamente los tickets registrados", async () => {
     reiniciarSimulaciones();
 
     ticketsConsultados = [
         {
-            _id: "ticket123",
+            _id: ID_TICKET,
             estado: "abierto"
         },
         {
-            _id: "ticket456",
+            _id: "507f1f77bcf86cd799439016",
             estado: "cerrado"
         }
     ];
@@ -405,7 +399,7 @@ test("Debe consultar correctamente los tickets registrados", async () => {
     assert.equal(res.datos[1].estado, "cerrado");
 });
 
-// PRUEBA 11: Error al consultar tickets
+// PRUEBA 11
 test("Debe responder con error si falla la consulta de tickets", async () => {
     reiniciarSimulaciones();
 
@@ -419,21 +413,18 @@ test("Debe responder con error si falla la consulta de tickets", async () => {
     assert.equal(res.statusCode, 500);
     assert.equal(
         res.datos.mensaje,
-        "Error al consultar los tickets"
+        "Error interno al consultar los tickets"
     );
-    assert.equal(
-        res.datos.error,
-        "Error simulado de consulta"
-    );
+    assert.equal(res.datos.error, undefined);
 });
 
-// PRUEBA 12: Ticket inexistente al registrar salida
+// PRUEBA 12
 test("Debe rechazar la salida si el ticket no existe", async () => {
     reiniciarSimulaciones();
 
     const req = {
         params: {
-            id: "ticket123"
+            id: ID_TICKET
         }
     };
 
@@ -445,18 +436,18 @@ test("Debe rechazar la salida si el ticket no existe", async () => {
     assert.equal(res.datos.mensaje, "El ticket no existe");
 });
 
-// PRUEBA 13: Ticket cerrado
+// PRUEBA 13
 test("Debe rechazar la salida si el ticket ya está cerrado", async () => {
     reiniciarSimulaciones();
 
     ticketEncontrado = {
-        _id: "ticket123",
+        _id: ID_TICKET,
         estado: "cerrado"
     };
 
     const req = {
         params: {
-            id: "ticket123"
+            id: ID_TICKET
         }
     };
 
@@ -468,19 +459,19 @@ test("Debe rechazar la salida si el ticket ya está cerrado", async () => {
     assert.equal(res.datos.mensaje, "Este ticket ya está cerrado");
 });
 
-// PRUEBA 14: Cupo asociado inexistente
+// PRUEBA 14
 test("Debe rechazar la salida si no encuentra el cupo asociado", async () => {
     reiniciarSimulaciones();
 
     ticketEncontrado = {
-        _id: "ticket123",
+        _id: ID_TICKET,
         estado: "abierto",
-        cupo: "cupo123"
+        cupo: ID_CUPO
     };
 
     const req = {
         params: {
-            id: "ticket123"
+            id: ID_TICKET
         }
     };
 
@@ -495,21 +486,21 @@ test("Debe rechazar la salida si no encuentra el cupo asociado", async () => {
     );
 });
 
-// PRUEBA 15: Salida correcta
+// PRUEBA 15
 test("Debe registrar correctamente la salida y liberar el cupo", async () => {
     reiniciarSimulaciones();
 
     ticketEncontrado = {
-        _id: "ticket123",
+        _id: ID_TICKET,
         estado: "abierto",
-        cupo: "cupo123",
+        cupo: ID_CUPO,
         async save() {
             return this;
         }
     };
 
     cupoEncontrado = {
-        _id: "cupo123",
+        _id: ID_CUPO,
         estado: "ocupado",
         async save() {
             return this;
@@ -518,7 +509,7 @@ test("Debe registrar correctamente la salida y liberar el cupo", async () => {
 
     const req = {
         params: {
-            id: "ticket123"
+            id: ID_TICKET
         }
     };
 

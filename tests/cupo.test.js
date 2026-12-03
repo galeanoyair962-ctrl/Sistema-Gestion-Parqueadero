@@ -3,6 +3,9 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const proxyquire = require("proxyquire").noCallThru();
 
+// Identificador válido de MongoDB para las pruebas
+const ID_PARQUEADERO = "507f1f77bcf86cd799439011";
+
 // Simulación de datos
 let cupoGuardado = null;
 let cupoEncontrado = null;
@@ -71,6 +74,11 @@ function reiniciarSimulaciones() {
     cupoEncontrado = null;
     parqueaderoEncontrado = null;
     cuposConsultados = [];
+
+    // Restaurar consulta original
+    CupoSimulado.find = () => ({
+        populate: async () => cuposConsultados
+    });
 }
 
 // PRUEBA 1: Campos obligatorios
@@ -104,7 +112,7 @@ test("Debe rechazar el registro si el parqueadero no existe", async () => {
         body: {
             numero: "C01",
             tipoVehiculo: "carro",
-            parqueadero: "parqueadero123"
+            parqueadero: ID_PARQUEADERO
         }
     };
 
@@ -124,20 +132,20 @@ test("Debe rechazar un número de cupo que ya está registrado", async () => {
     reiniciarSimulaciones();
 
     parqueaderoEncontrado = {
-        _id: "parqueadero123",
+        _id: ID_PARQUEADERO,
         nombre: "Parqueadero Central"
     };
 
     cupoEncontrado = {
         numero: "C01",
-        parqueadero: "parqueadero123"
+        parqueadero: ID_PARQUEADERO
     };
 
     const req = {
         body: {
             numero: "C01",
             tipoVehiculo: "carro",
-            parqueadero: "parqueadero123"
+            parqueadero: ID_PARQUEADERO
         }
     };
 
@@ -157,7 +165,7 @@ test("Debe registrar correctamente un cupo", async () => {
     reiniciarSimulaciones();
 
     parqueaderoEncontrado = {
-        _id: "parqueadero123",
+        _id: ID_PARQUEADERO,
         nombre: "Parqueadero Central"
     };
 
@@ -165,7 +173,7 @@ test("Debe registrar correctamente un cupo", async () => {
         body: {
             numero: "C01",
             tipoVehiculo: "carro",
-            parqueadero: "parqueadero123"
+            parqueadero: ID_PARQUEADERO
         }
     };
 
@@ -180,7 +188,7 @@ test("Debe registrar correctamente un cupo", async () => {
     );
     assert.equal(cupoGuardado.numero, "C01");
     assert.equal(cupoGuardado.tipoVehiculo, "carro");
-    assert.equal(cupoGuardado.parqueadero, "parqueadero123");
+    assert.equal(cupoGuardado.parqueadero, ID_PARQUEADERO);
 });
 
 // PRUEBA 5: Consulta de cupos
@@ -231,8 +239,10 @@ test("Debe responder con error si falla la consulta de cupos", async () => {
         res.datos.mensaje,
         "Error al consultar los cupos"
     );
+
+    // Verificar que no se expongan detalles internos
     assert.equal(
         res.datos.error,
-        "Error simulado de consulta"
+        undefined
     );
 });

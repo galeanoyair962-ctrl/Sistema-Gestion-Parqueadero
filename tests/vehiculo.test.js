@@ -3,6 +3,9 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const proxyquire = require("proxyquire").noCallThru();
 
+// Identificador válido de MongoDB para las pruebas
+const ID_USUARIO = "507f1f77bcf86cd799439011";
+
 // Simulación de datos
 let vehiculoGuardado = null;
 let vehiculoEncontrado = null;
@@ -71,6 +74,11 @@ function reiniciarSimulaciones() {
     vehiculoEncontrado = null;
     usuarioEncontrado = null;
     vehiculosConsultados = [];
+
+    // Restaurar consulta normal
+    VehiculoSimulado.find = () => ({
+        populate: async () => vehiculosConsultados
+    });
 }
 
 // PRUEBA 1: Campos obligatorios
@@ -109,7 +117,7 @@ test("Debe rechazar una placa que ya está registrada", async () => {
             marca: "Chevrolet",
             modelo: "Onix",
             color: "gris",
-            propietario: "usuario123"
+            propietario: ID_USUARIO
         }
     };
 
@@ -137,7 +145,7 @@ test("Debe rechazar el registro si el propietario no existe", async () => {
             marca: "Chevrolet",
             modelo: "Onix",
             color: "gris",
-            propietario: "usuario123"
+            propietario: ID_USUARIO
         }
     };
 
@@ -157,7 +165,7 @@ test("Debe registrar correctamente un vehículo", async () => {
     reiniciarSimulaciones();
 
     usuarioEncontrado = {
-        _id: "usuario123",
+        _id: ID_USUARIO,
         nombre: "Administrador Principal"
     };
 
@@ -168,7 +176,7 @@ test("Debe registrar correctamente un vehículo", async () => {
             marca: "Chevrolet",
             modelo: "Onix",
             color: "gris",
-            propietario: "usuario123"
+            propietario: ID_USUARIO
         }
     };
 
@@ -183,7 +191,7 @@ test("Debe registrar correctamente un vehículo", async () => {
     );
     assert.equal(vehiculoGuardado.placa, "ABC123");
     assert.equal(vehiculoGuardado.marca, "Chevrolet");
-    assert.equal(vehiculoGuardado.propietario, "usuario123");
+    assert.equal(vehiculoGuardado.propietario, ID_USUARIO);
 });
 
 // PRUEBA 5: Consulta de vehículos
@@ -236,8 +244,10 @@ test("Debe responder con error si falla la consulta de vehículos", async () => 
         res.datos.mensaje,
         "Error al consultar los vehículos"
     );
+
+    // Verificar que no se expongan detalles internos
     assert.equal(
         res.datos.error,
-        "Error simulado de consulta"
+        undefined
     );
 });
